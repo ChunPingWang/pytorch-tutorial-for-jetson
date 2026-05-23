@@ -1,0 +1,12 @@
+# Jetson Orin Nano (JetPack 6.2 / CUDA 12.6 / Python 3.10) 安裝方式:
+#
+#   /usr/bin/python3.10 -m pip install --user \
+#       --index-url https://pypi.jetson-ai-lab.io/jp6/cu126/+simple/ \
+#       torch==2.8.0 torchvision==0.23.0
+#
+# 不要從預設 PyPI 安裝 torch — 那是 CPU-only wheel,Orin GPU 無法使用。
+#
+# 其餘相依套件(以下這些可從預設 PyPI 安裝):
+pytest>=8.0
+numpy<2.3
+pillow

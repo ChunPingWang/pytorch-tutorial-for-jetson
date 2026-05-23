@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 訓練產出
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# 編輯器
+.vscode/
+.idea/
+*.swp
+
+# 系統
+.DS_Store
+
+# Claude Code 本地設定
+.claude/
