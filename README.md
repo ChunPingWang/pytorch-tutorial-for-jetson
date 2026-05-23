@@ -24,8 +24,8 @@
     --index-url https://pypi.jetson-ai-lab.io/jp6/cu126/+simple/ \
     torch==2.8.0 torchvision==0.23.0
 
-# 3. 其他輔助套件
-/usr/bin/python3.10 -m pip install --user pytest 'numpy<2.3' pillow
+# 3. 其他輔助套件(Ch10 需要 tensorboard,Ch09/Ch11 需要 opencv — JetPack 已預裝)
+/usr/bin/python3.10 -m pip install --user pytest 'numpy<2.3' pillow tensorboard
 ```
 
 > **為什麼選 torch 2.8.0?** torch 2.9+ 依賴 `libcudss.so.0`(NVIDIA cuDSS),
@@ -39,6 +39,9 @@
 
 ## 章節地圖
 
+### Part 1:基礎概念(Ch00 — Ch06)
+照順序學,把 PyTorch 從零到第一個能用的 CNN 部署起來。
+
 | # | 章節 | 學到什麼 | 在 Orin Nano 上的成績 |
 |---|------|----------|----------------------|
 | 0 | [環境驗證](ch00_setup/) | Jetson 環境健康檢查 | 5 tests |
@@ -49,7 +52,20 @@
 | 5 | [AMP / Tensor Core](ch05_amp_tensorcore/) | 混合精度、autocast、GradScaler | 5 tests,matmul **4.14x 加速** |
 | 6 | [Save / Load / 推論](ch06_save_and_inference/) | state_dict、eval mode、單張推論 | 7 tests,GPU 推論 1.03 ms/張 |
 
-**共 47 個測試,在 Orin Nano Super GPU 上 13 秒全部跑完。**
+### Part 2:情境式應用(Ch07 — Ch13)
+每章從一個「實務上會碰到的問題」開始,用 PyTorch 解。可挑感興趣的章節跳著學。
+
+| # | 章節 | 解的是什麼問題 | 在 Orin Nano 上的成績 |
+|---|------|--------------|----------------------|
+| 7 | [遷移學習](ch07_transfer_learning/) | 「只有 200 張照片」→ ResNet18 finetune | 7 tests,3 epoch **val_acc 88.9%** / 8.6s |
+| 8 | [自製資料集](ch08_custom_dataset/) | 「自己拍的照片怎麼餵 PyTorch」→ ImageFolder + 自訂 Dataset | 6 tests |
+| 9 | [即時攝影機推論](ch09_realtime_inference/) | 「接 webcam 即時分類」→ OpenCV + frame pipeline | 7 tests,50 幀 **44.7 FPS** |
+| 10 | [TensorBoard 視覺化](ch10_tensorboard/) | 「訓練看不到狀態」→ scalar/image/histogram log | 4 tests |
+| 11 | [物件偵測](ch11_object_detection/) | 「找出畫面中多個物件」→ SSDLite + MobileNetV3 | 9 tests,demo dog 偵測 conf 0.75 |
+| 12 | [部署加速](ch12_deploy_speedup/) | 「PyTorch eager 太慢」→ JIT script/trace + torch.compile | 6 tests,**JIT 1.32x 加速** |
+| 13 | [資料不平衡](ch13_imbalanced_data/) | 「990 正常 vs 10 瑕疵」→ class weight / sampler / focal loss | 10 tests,F1 從 0.18 → 0.40 |
+
+**共 96 個測試,在 Orin Nano Super GPU 上 73 秒全部跑完。**
 
 ## 怎麼用這份教程
 
@@ -101,12 +117,16 @@ jtop
 
 ## 之後可以再學什麼
 
-這份教程到 PyTorch 的層級。在 Jetson 上**生產級**部署還可以走:
+本教程已經涵蓋從 tensor 基礎到 7 個實務情境(遷移學習、自製資料、即時推論、
+視覺化、物件偵測、部署加速、不平衡資料)。再往下走有幾個方向:
 
-- **TorchScript**(`torch.jit.script`)— 移除 Python 依賴
-- **TensorRT** — Jetson 最快的推論引擎,常比原生 PyTorch 快 2-5x
-- **DeepStream** — 多攝影機影像處理 pipeline
-- **INT8 量化** — 進一步縮小模型、降低功耗
-- **更大模型** — YOLO 系列(物件偵測)、SAM(分割)、TinyLlama(小型 LLM)
+- **TensorRT** — Jetson 上最快的推論引擎,常比 PyTorch eager 快 5-10x
+  (Ch11 的 SSDLite 用 TRT 可從 6 FPS → 30+ FPS)
+- **DeepStream** — NVIDIA 多攝影機影像處理 pipeline 框架
+- **INT8 量化** — 進一步縮小模型體積、降低功耗、加速推論
+- **影像分割** — U-Net、DeepLabV3
+- **追蹤** — Object tracking(ByteTrack、DeepSORT)
+- **小型 LLM** — TinyLlama / Qwen 0.5B 在 Orin Nano 上跑 chatbot
+- **多模態** — CLIP、SAM(分割任意物件)
 
-每一個都值得獨立的延伸教程 — 本教程把基礎打好。
+每一個都值得獨立的延伸教程 — 本教程把基礎與常見情境打好。

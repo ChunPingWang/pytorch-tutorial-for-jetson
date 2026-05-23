@@ -10,3 +10,5 @@
 pytest>=8.0
 numpy<2.3
 pillow
+tensorboard       # Ch10 視覺化用
+# opencv-python   # Ch09 / Ch11 需要;JetPack 已預裝 cv2,通常不必再裝
